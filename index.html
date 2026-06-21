@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квест для Буяны</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:Georgia,serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow-x:hidden;
+color:#fff;
+transition:background 1s ease;
+}
+body.s1{background:linear-gradient(135deg,#0d0d1a,#1a0a2e)}
+body.s2{background:linear-gradient(135deg,#1a0033,#0d001a)}
+body.s3{background:linear-gradient(135deg,#0a0020,#150030)}
+body.s4{background:linear-gradient(135deg,#0d0d1a,#1a0020)}
+body.s5{background:linear-gradient(135deg,#1a0a20,#0d0d2e)}
+body.s6{background:linear-gradient(135deg,#200020,#0d0d1a)}
+body.s7{background:linear-gradient(135deg,#0d001a,#1a0a30)}
+body.s8{background:linear-gradient(135deg,#1a002a,#0d0d20)}
+body.s9{background:linear-gradient(135deg,#0d0d20,#1a0a1a)}
+body.s10{background:linear-gradient(135deg,#1a0a2e,#0d0d1a)}
+body.s11{background:linear-gradient(135deg,#0d0020,#1a0a30)}
+body.s12{background:linear-gradient(135deg,#1a0a20,#0d0d30)}
+body.s13{background:linear-gradient(135deg,#0d0d1a,#200a2e)}
+body.s14{background:linear-gradient(135deg,#1a0030,#0d001a)}
+body.s15{background:linear-gradient(135deg,#0d0d1a,#1a0a2e)}
+.parts{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.petal{position:absolute;top:-40px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:0.8}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.hpart{position:absolute;top:-30px;animation:hfall linear forwards}
+@keyframes hfall{0%{transform:translateY(-30px) rotate(0deg) scale(0.5);opacity:0}10%{opacity:0.9}100%{transform:translateY(110vh) rotate(360deg) scale(1.5);opacity:0}}
+.spark{position:absolute;pointer-events:none;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(0.5)}50%{opacity:1;transform:scale(1.5)}}
+.container{
+position:relative;z-index:10;
+background:rgba(20,10,30,0.7);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.15);
+border-radius:24px;padding:30px 22px;
+max-width:420px;width:92%;text-align:center;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+animation:float 5s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all 0.5s}
+.dot.active{background:#ff69b4;box-shadow:0 0 12px #ff69b4}
+.dot.done{background:#7bed9f;box-shadow:0 0 6px #7bed9f}
+.snum{font-size:0.85em;color:rgba(255,255,255,0.5);margin-bottom:6px;letter-spacing:2px}
+.title{font-size:1.8em;margin-bottom:6px;background:linear-gradient(135deg,#ffd700,#ff69b4,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:bold}
+.q{color:rgba(255,255,255,0.85);margin-bottom:18px;font-size:1em;line-height:1.5;min-height:24px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.obtn{padding:13px 18px;border-radius:50px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.06);color:#fff;font-size:0.95em;cursor:pointer;transition:all 0.3s;font-family:Georgia,serif;text-align:center}
+.obtn:active{transform:scale(0.96)}
+.obtn.ok{background:rgba(123,237,159,0.3)!important;border-color:#7bed9f!important;animation:pulse 0.5s ease}
+.obtn.no{background:rgba(255,107,107,0.3)!important;border-color:#ff6b6b!important;animation:shake 0.5s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.msg{margin-top:12px;font-size:0.9em;min-height:22px}
+.err{color:#ff6b6b}
+.okm{color:#7bed9f}
+.rchar{display:inline-block;opacity:0;animation:rin 0.04s ease forwards}
+@keyframes rin{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.fup{animation:fup 0.8s ease forwards}
+@keyframes fup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fp{position:fixed;width:5px;height:5px;border-radius:50%;z-index:100;pointer-events:none;animation:burst 0.7s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+</style>
+</head>
+<body class="s1">
+<div class="parts" id="parts"></div>
+<div class="container" id="c">
+<div class="dots" id="dots"></div>
+<div class="snum" id="snum">Этап 1 из 15</div>
+<div class="title">💫 Квест</div>
+<div class="q" id="q">Докажи, что это ты</div>
+<div class="opts" id="opts"></div>
+<div class="msg" id="msg"></div>
+</div>
+<script>
+function rtext(el,text){
+el.innerHTML='';
+text.split('').forEach(function(c,i){
+var s=document.createElement('span');
+s.className='rchar';
+s.textContent=c===' '?' ':c;
+s.style.animationDelay=(i*0.03)+'s';
+el.appendChild(s);
+});
+}
+function fw(x,y){
+var cl=['#ff69b4','#ffd700','#c084fc','#ff6b6b','#7bed9f','#fff'];
+for(var i=0;i<30;i++){
+var p=document.createElement('div');
+p.className='fp';
+var a=(i/30)*Math.PI*2;
+var d=Math.random()*80+30;
+p.style.setProperty('--dx',Math.cos(a)*d+'px');
+p.style.setProperty('--dy',Math.sin(a)*d+'px');
+p.style.background=cl[Math.floor(Math.random()*cl.length)];
+p.style.left=x+'px';p.style.top=y+'px';
+document.body.appendChild(p);
+setTimeout(function(){p.remove()},700);
+}
+}
+function mkparts(type){
+document.getElementById('parts').innerHTML='';
+var ct=document.getElementById('parts');
+if(type==='p'){
+var em=['🌸','💮','🌺','💗','🌷','❤️'];
+for(var i=0;i<20;i++){(function(j){
+setTimeout(function(){
+var p=document.createElement('span');p.className='petal';
+p.textContent=em[Math.floor(Math.random()*em.length)];
+p.style.left=Math.random()*100+'%';
+p.style.animationDuration=(Math.random()*8+6)+'s';
+p.style.fontSize=(Math.random()*20+14)+'px';
+ct.appendChild(p);
+setTimeout(function(){p.remove()},14000);
+},j*300);})(i);}
+}else if(type==='h'){
+var he=['❤️','💕','💗','💖','💘','💝'];
+for(var i=0;i<18;i++){(function(j){
+setTimeout(function(){
+var p=document.createElement('span');p.className='hpart';
+p.textContent=he[Math.floor(Math.random()*he.length)];
+p.style.left=Math.random()*100+'%';
+p.style.animationDuration=(Math.random()*7+5)+'s';
+p.style.fontSize=(Math.random()*22+16)+'px';
+ct.appendChild(p);
+setTimeout(function(){p.remove()},12000);
+},j*350);})(i);}
+}else if(type==='s'){
+for(var i=0;i<40;i++){
+var s=document.createElement('div');s.className='spark';
+s.textContent='✨';
+s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+s.style.fontSize=(Math.random()*16+8)+'px';
+s.style.animationDelay=Math.random()*3+'s';
+ct.appendChild(s);
+}
+}
+}
+var stages=[
+{q:'Дата нашего знакомства?',o:['17.03.2024','17.04.2024','17.03.2025'],a:0,p:'p',sc:'s1'},
+{q:'В каком приложении ты мне написала тогда?',o:['ВКонтакте','Инстаграм','Телеграм'],a:1,p:'h',sc:'s2'},
+{q:'Когда ты мне призналась в любви?',o:['22.05.2025','22.06.2025','22.05.2024'],a:0,p:'s',sc:'s3'},
+{q:'Где ты меня впервые увидела?',o:['На улице','В школе','В гостях'],a:1,p:'p',sc:'s4'},
+{q:'Мой любимый десерт?',o:['Торт','Шоколад','Мороженое'],a:2,p:'h',sc:'s5'},
+{q:'Что я сейчас больше всего хочу с тобой сделать?',o:['Обнять','Поцеловать','Поговорить'],a:0,p:'p',sc:'s6'},
+{q:'Первый наш секс?',o:['19.08.2025','19.09.2025','19.08.2024'],a:0,p:'s',sc:'s7'},
+{q:'Когда ты первый раз поцеловала меня?',o:['01.05.2025','01.06.2025','01.07.2025'],a:1,p:'h',sc:'s8'},
+{q:'В каком месте это было?',o:['Рядом со стадионом','На улице','В школе'],a:1,p:'s',sc:'s9'},
+{q:'Когда мы первый раз встретились?',o:['27.12.2025','27.11.2025','27.12.2024'],a:0,p:'p',sc:'s10'},
+{q:'Когда была первая наша прогулка?',o:['11.04.2025','11.05.2025','11.04.2024'],a:0,p:'h',sc:'s11'},
+{q:'Какое моё любимое животное?',o:['Собаки','Кошки','Лошади'],a:1,p:'p',sc:'s12'},
+{q:'Моё любимое произведение на данный момент?',o:['Война и мир','Овод','Мастер и Маргарита'],a:1,p:'s',sc:'s13'},
+{q:'Дата моего дня рождения?',o:['10.03.2007','10.04.2007','10.03.2008'],a:0,p:'h',sc:'s14'},
+{q:'Мой самый любимый человек:',o:['Я'],a:0,p:'p',sc:'s15',fin:true}
+];
+var cs=0,tt=stages.length;
+var cn=document.getElementById('c'),qe=document.getElementById('q');
+var oe=document.getElementById('opts'),me=document.getElementById('msg');
+var sne=document.getElementById('snum'),de=document.getElementById('dots');
+var bd=document.body;
+(function(){
+de.innerHTML='';
+for(var i=0;i<tt;i++){var d=document.createElement('div');d.className='dot';de.appendChild(d);}
+})();
+function ud(){var ds=de.querySelectorAll('.dot');ds.forEach(function(d,i){d.className='dot';if(i<cs)d.classList.add('done');if(i===cs)d.classList.add('active');});}
+function rs(){
+var st=stages[cs];
+bd.className=st.sc;
+sne.textContent='Этап '+(cs+1)+' из '+tt;
+ud();
+rtext(qe,st.q);
+oe.innerHTML='';
+st.o.forEach(function(o,i){
+var b=document.createElement('button');b.className='obtn';b.textContent=o;
+b.addEventListener('click',function(){ca(i,b);});
+oe.appendChild(b);
+});
+me.innerHTML='';
+mkparts(st.p);
+if(st.fin)document.querySelector('.title').textContent='❤️ Последний вопрос';
+else document.querySelector('.title').textContent='💫 Квест';
+}
+function ca(i,b){
+var st=stages[cs];
+var bs=oe.querySelectorAll('.obtn');
+bs.forEach(function(bb){bb.style.pointerEvents='none';});
+if(i===st.a){
+b.classList.add('ok');me.className='msg okm';me.textContent='✨ Верно!';
+var r=b.getBoundingClientRect();fw(r.left+r.width/2,r.top);
+if(cs<tt-1){cs++;setTimeout(function(){bs.forEach(function(bb){bb.style.pointerEvents='auto';});rs();},800);}
+else{setTimeout(sf,1000);}
+}else{
+b.classList.add('no');me.className='msg err';me.textContent='Неправильно, попробуй ещё!';
+setTimeout(function(){b.classList.remove('no');bs.forEach(function(bb){bb.style.pointerEvents='auto';});},600);
+}
+}
+function sf(){
+document.getElementById('parts').innerHTML='';bd.className='s15';
+cn.innerHTML='<div class="title fup" style="font-size:2em;">❤️ Ты прошла!</div><p class="fup" style="animation-delay:0.3s;line-height:1.7;color:rgba(255,255,255,0.9);margin:15px 0;" id="fm"></p><div class="fup" style="animation-delay:0.8s;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:15px;"><div style="text-align:center;"><div style="width:140px;height:140px;border-radius:20px;border:2px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;margin:0 auto;"><span style="color:rgba(255,255,255,0.4);">📸 Фото 1</span></div><p style="font-size:0.75em;color:rgba(255,255,255,0.5);margin-top:6px;">Ты на выпускном</p></div><div style="text-align:center;"><div style="width:140px;height:140px;border-radius:20px;border:2px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;margin:0 auto;"><span style="color:rgba(255,255,255,0.4);">📸 Фото 2</span></div><p style="font-size:0.75em;color:rgba(255,255,255,0.5);margin-top:6px;">Твоё селфи</p></div></div><p class="fup" style="animation-delay:1.5s;font-size:2em;margin-top:15px;">🤍</p>';
+var fm='Привет, любимая. Значит ты всё прошла? Какая умничка. Напиши мне потом, эжим, было ли тебе интересно? Я ужасно соскучился по тебе, очень сильно. Ты заставляешь меня улыбаться каждый день. Ты бы знала, как я радуюсь, когда вижу твои сообщения — я прям свечусь от счастья, особенно когда ты пишешь всякие милости. Всем сердцем люблю тебя и буду любить до конца своих дней. Да, у нас было много трудностей, но это не мешало нам любить друг друга. Каждое наше испытание делает нас ещё сильнее. Я буду с тобой и в горе, и в радости. Ты всегда можешь прийти ко мне, поделиться всеми своими переживаниями, счастьем. Я разделю твою боль вместе с тобой, никогда не бойся говорить мне свои страхи и обиды. Я рядом, любимая, будь уверена во мне. Я люблю тебя, эжим 🤍';
+setTimeout(function(){var fe=document.getElementById('fm');if(fe)rtext(fe,fm);},400);
+for(var i=0;i<8;i++){setTimeout(function(){fw(Math.random()*window.innerWidth,Math.random()*window.innerHeight*0.7);},i*500);}
+setInterval(function(){mkparts('p');},8000);mkparts('p');
+}
+rs();
+</script>
+</body>
+  </html>
